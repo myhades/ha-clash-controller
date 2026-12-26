@@ -58,7 +58,9 @@ jobs:
   validate:
     needs: notes
     if: inputs.publish
-    uses: ./.github/workflows/release-validation.yml
+    uses: ./.github/workflows/tests.yml
+    with:
+      full: true
 
   publish:
     needs: [notes, validate]

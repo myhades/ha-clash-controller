@@ -8,11 +8,11 @@ import subprocess
 
 
 def git(*args: str) -> str:
-    return subprocess.check_output(["git", *args], text=True)
+    return subprocess.check_output(["git", *args], encoding="utf-8")
 
 
 def version(value: str) -> tuple[int, ...]:
-    if not re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", value):
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", value):
         raise SystemExit(f"Expected a stable version like 0.3.2, got {value!r}")
     return tuple(map(int, value.split(".")))
 
@@ -21,7 +21,7 @@ def sections(subjects: list[str], target: str) -> list[str]:
     groups = {"New": [], "Fixes": [], "Maintenance": []}
     for subject in subjects:
         if re.fullmatch(
-            rf"build: bump integration version to {re.escape(target)}(?: \(#\d+\))?",
+            rf"build: bump integration version to {re.escape(target)}(?: \(#[0-9]+\))?",
             subject,
         ):
             continue
