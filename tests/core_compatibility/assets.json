@@ -42,50 +42,50 @@
     }
   },
   "mihomo": {
-    "version": "v1.19.34",
+    "version": "v1.19.36",
     "source": "MetaCubeX/mihomo official release",
     "platforms": {
       "darwin-arm64": {
-        "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-darwin-arm64-v1.19.34.gz",
-        "sha256": "1a7a20eca63fbbaec90137717465bfde488d0db2a3a79b8fadebf9b2545b6e4c"
+        "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-darwin-arm64-v1.19.36.gz",
+        "sha256": "49ef7ee8877093f645c1c3b233af7846411591fca2c02c95e9626ae558536acb"
       },
       "linux-amd64": {
-        "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-amd64-compatible-v1.19.34.gz",
-        "sha256": "2763f5b414527f7baf6dc57e3f82f3ab561eedf34bfd7c2f2cde1f7e592efe06"
+        "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-compatible-v1.19.36.gz",
+        "sha256": "fd5dffb1d8b3a9428fc63b42dc31c7620165cb46a76e0fe313eb1d41ef4d0f69"
       }
     }
   },
   "clash_rs": {
-    "version": "v0.10.12",
-    "source": "ibigbug/clash-rs official release",
+    "version": "v0.14.1",
+    "source": "oxi-proxy/clash-rs official release",
     "platforms": {
       "darwin-arm64": {
-        "url": "https://github.com/ibigbug/clash-rs/releases/download/v0.10.12/clash-rs-aarch64-apple-darwin",
-        "sha256": "f14e486b050d6bba31cfab91f6b34e15b129620db24b62f176b8a7543dc73fca",
+        "url": "https://github.com/oxi-proxy/clash-rs/releases/download/v0.14.1/clash-rs-aarch64-apple-darwin",
+        "sha256": "2d8a8cddd0fd9401acc07932a822b03a3fe7f30ffa80b94f8ff8c5085fba0f85",
         "format": "raw"
       },
       "linux-amd64": {
-        "url": "https://github.com/ibigbug/clash-rs/releases/download/v0.10.12/clash-rs-x86_64-unknown-linux-gnu",
-        "sha256": "1df38d5ba091b09054e8676fde5d6d155252fd15a37f67a0cf13cea36b1b8a21",
+        "url": "https://github.com/oxi-proxy/clash-rs/releases/download/v0.14.1/clash-rs-x86_64-unknown-linux-gnu",
+        "sha256": "fcaeea59bb0b22e4eacbfb23e36dd69861a600b7e155b83411fb9435226e67d1",
         "format": "raw"
       }
     }
   },
   "sing_box": {
-    "version": "v1.14.4",
+    "version": "v1.14.11",
     "source": "SagerNet/sing-box official release",
     "platforms": {
       "darwin-arm64": {
-        "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.4/sing-box-1.14.4-darwin-arm64.tar.gz",
-        "sha256": "0d8c7f5ed5d587b0f1a5e9772a708ec3bfa4ac4c9329604b01d8d9c2ba406838",
+        "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-darwin-arm64.tar.gz",
+        "sha256": "d0a70b99f597a6c8fdda1e74f3d378f534dea04c2ca43517f25717545b33f01a",
         "format": "tar.gz",
-        "member": "sing-box-1.14.4-darwin-arm64/sing-box"
+        "member": "sing-box-1.14.11-darwin-arm64/sing-box"
       },
       "linux-amd64": {
-        "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.4/sing-box-1.14.4-linux-amd64.tar.gz",
-        "sha256": "699a1b510aa4396b2176d32d1181920399ebf1e267835da6f3b598d0f7c24968",
+        "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-linux-amd64.tar.gz",
+        "sha256": "4ee312005becc6cdb9315508f42238d2908eac62cde895d2000aa278ec7feeec",
         "format": "tar.gz",
-        "member": "sing-box-1.14.4-linux-amd64/sing-box"
+        "member": "sing-box-1.14.11-linux-amd64/sing-box"
       }
     }
   }
