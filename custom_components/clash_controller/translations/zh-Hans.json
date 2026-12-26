@@ -252,7 +252,7 @@
                 },
                 "group": {
                     "name": "策略组名称",
-                    "description": "策略组名称，获取策略组延迟将清除固定选项"
+                    "description": "策略组测速默认解除节点固定"
                 },
                 "node": {
                     "name": "节点名称",
@@ -265,6 +265,10 @@
                 "timeout": {
                     "name": "超时时间",
                     "description": "连接超时时间（毫秒）"
+                },
+                "keep_fixed": {
+                    "name": "保留固定节点",
+                    "description": "仅适用于新版 Mihomo 的策略组测速"
                 }
             }
         },

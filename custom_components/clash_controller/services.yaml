@@ -84,6 +84,10 @@ get_latency_service:
           max: 10000
           step: 100
           mode: "box"
+    keep_fixed:
+      required: false
+      selector:
+        boolean:
 
 dns_query_service:
   fields:

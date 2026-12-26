@@ -252,7 +252,7 @@
                 },
                 "group": {
                     "name": "Gruppe",
-                    "description": "Name der Proxygruppe. Die Messung hebt eine feste Auswahl in der Gruppe auf"
+                    "description": "Die Gruppenmessung hebt die feste Auswahl standardmäßig auf"
                 },
                 "node": {
                     "name": "Knoten",
@@ -265,6 +265,10 @@
                 "timeout": {
                     "name": "Zeitlimit",
                     "description": "Zeitlimit der Verbindung in Millisekunden"
+                },
+                "keep_fixed": {
+                    "name": "Feste Auswahl beibehalten",
+                    "description": "Nur für Gruppentests mit neueren Mihomo-Versionen"
                 }
             }
         },

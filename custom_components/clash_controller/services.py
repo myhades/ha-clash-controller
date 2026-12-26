@@ -38,6 +38,7 @@ GROUP_NAME = "group"
 NODE_NAME = "node"
 TEST_URL = "url"
 TEST_TIMEOUT = "timeout"
+KEEP_FIXED = "keep_fixed"
 
 DOMAIN_NAME = "domain_name"
 RECORD_TYPE = "record_type"
@@ -75,6 +76,7 @@ GET_LATENCY_SCHEMA = vol.Schema(
         vol.Optional(NODE_NAME): cv.string,
         vol.Optional(TEST_URL): cv.string,
         vol.Optional(TEST_TIMEOUT): cv.positive_int,
+        vol.Optional(KEEP_FIXED): cv.boolean,
     }
 )
 
@@ -338,8 +340,12 @@ class ClashServicesSetup:
         capability = "group_delay" if group else "proxy_delay"
         self._require_capability(coordinator, capability, "Latency testing")
 
-        url = service_call.data.get(TEST_URL, "https://www.gstatic.com/generate_204")
-        timeout = service_call.data.get(TEST_TIMEOUT, 5000)
+        params = {
+            "url": service_call.data.get(TEST_URL, "https://www.gstatic.com/generate_204"),
+            "timeout": service_call.data.get(TEST_TIMEOUT, 5000),
+        }
+        if group and KEEP_FIXED in service_call.data:
+            params["keep-fixed"] = "true" if service_call.data[KEEP_FIXED] else "false"
 
         try:
             response = await coordinator.api.async_request(
@@ -349,7 +355,7 @@ class ClashServicesSetup:
                     if group
                     else f"proxies/{quote(node, safe='')}/delay"
                 ),
-                params={"url": url,"timeout": timeout},
+                params=params,
             )
         except Exception as err:
             raise self._action_error("latency_failed", err) from err

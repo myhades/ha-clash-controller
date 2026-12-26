@@ -252,7 +252,7 @@
                 },
                 "group": {
                     "name": "Group Name",
-                    "description": "The proxy group name. Testing a group will also clear its fixed option if set"
+                    "description": "Group latency tests clear the fixed selection by default"
                 },
                 "node": {
                     "name": "Node Name",
@@ -265,6 +265,10 @@
                 "timeout": {
                     "name": "Timeout",
                     "description": "Connection timeout in milliseconds"
+                },
+                "keep_fixed": {
+                    "name": "Keep Fixed Selection",
+                    "description": "Only for group tests on newer Mihomo versions"
                 }
             }
         },
