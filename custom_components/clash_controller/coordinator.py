@@ -389,42 +389,28 @@ class ClashControllerCoordinator(DataUpdateCoordinator[list[ClashEntityData]]):
         ]
 
         for item in proxies.get("proxies", {}).values():
-            enabled_default = False if item.get("hidden") is True else None
-            if item.get("type") in ["Selector", "Fallback"]:
-                entity_data.append(
-                    ClashEntityData(
-                        name=item.get("name", ""),
-                        state=item.get("now"),
-                        entity_type="proxy_group_selector",
-                        icon="mdi:network-outline",
-                        options=item.get("all"),
-                        enabled_default=enabled_default,
-                        attributes={
-                            k: item[k] for k in group_selector_items if k in item
-                        },
-                    )
+            group_type = item.get("type")
+            if group_type not in ("Selector", "Fallback", "URLTest"):
+                continue
+            keys = urltest_items if group_type == "URLTest" else group_selector_items
+            attributes = {key: item[key] for key in keys if key in item}
+            if group_type in ("Fallback", "URLTest") and "fixed" in item:
+                attributes["fixed"] = bool(item["fixed"])
+
+            selectable = group_type != "URLTest" or "fixed" in item
+            entity_data.append(
+                ClashEntityData(
+                    name=item.get("name", ""),
+                    state=item.get("now"),
+                    entity_type=(
+                        "proxy_group_selector" if selectable else "proxy_group_sensor"
+                    ),
+                    icon="mdi:network-outline",
+                    options=item.get("all") if selectable else None,
+                    enabled_default=False if item.get("hidden") is True else None,
+                    attributes=attributes,
                 )
-            elif item.get("type") == "URLTest":
-                fixed_value = item.get("fixed")
-                supports_fixed = "fixed" in item
-                attributes = {k: item[k] for k in urltest_items if k in item}
-                if supports_fixed:
-                    attributes["fixed"] = bool(fixed_value)
-                entity_data.append(
-                    ClashEntityData(
-                        name=item.get("name", ""),
-                        state=item.get("now"),
-                        entity_type=(
-                            "proxy_group_selector"
-                            if supports_fixed
-                            else "proxy_group_sensor"
-                        ),
-                        icon="mdi:network-outline",
-                        options=item.get("all") if supports_fixed else None,
-                        enabled_default=enabled_default,
-                        attributes=attributes,
-                    )
-                )
+            )
 
         return entity_data
 

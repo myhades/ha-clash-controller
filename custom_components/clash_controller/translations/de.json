@@ -170,6 +170,9 @@
         "latency_failed": {
             "message": "Latenzmessung fehlgeschlagen: {error}"
         },
+        "unfix_proxy_failed": {
+            "message": "Feste Auswahl konnte nicht aufgehoben werden: {error}"
+        },
         "dns_query_failed": {
             "message": "DNS-Abfrage fehlgeschlagen: {error}"
         },
@@ -252,7 +255,7 @@
                 },
                 "group": {
                     "name": "Gruppe",
-                    "description": "Name der Proxygruppe. Die Messung hebt eine feste Auswahl in der Gruppe auf"
+                    "description": "Die Gruppenmessung hebt die feste Auswahl standardmäßig auf"
                 },
                 "node": {
                     "name": "Knoten",
@@ -265,6 +268,24 @@
                 "timeout": {
                     "name": "Zeitlimit",
                     "description": "Zeitlimit der Verbindung in Millisekunden"
+                },
+                "keep_fixed": {
+                    "name": "Feste Auswahl beibehalten",
+                    "description": "Nur für Gruppentests mit neueren Mihomo-Versionen"
+                }
+            }
+        },
+        "unfix_proxy_service": {
+            "name": "Feste Auswahl aufheben",
+            "description": "Automatische Knotenauswahl wieder aktivieren. Nur für URLTest- und Fallback-Gruppen in Mihomo.",
+            "fields": {
+                "device_id": {
+                    "name": "Instanz",
+                    "description": "Zielinstanz auswählen"
+                },
+                "group": {
+                    "name": "Gruppe",
+                    "description": "Name der Proxygruppe"
                 }
             }
         },
