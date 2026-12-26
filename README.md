@@ -79,6 +79,7 @@ Core capability is automatically detected at entry load, and unsupported entitie
 | `reload_config_service`     | Reload the selected Clash core's current configuration file. |
 | `filter_connection_service` | Find active connections and optionally close them. |
 | `get_latency_service`       | Test the latency of a proxy group or node.         |
+| `unfix_proxy_service`       | Clear a group's fixed selection (Mihomo only).     |
 | `dns_query_service`         | Query a DNS record through the selected core.      |
 | `get_rule_service`          | Find rules by type, payload or proxy.              |
 | `api_call_service`          | Call any Clash-compatible API endpoint.            |
