@@ -33,8 +33,6 @@ Core support:
 
 Home Assistant Core must be `2026.12.0` or newer.
 
-Choose your preferred installation method, and reboot Home Assistant afterward.
-
 ### Method 1: Through Marketplace
 
 Navigate to "Settings" > "Marketplace" > "Clash Controller" or use the My button below.
@@ -43,7 +41,7 @@ Navigate to "Settings" > "Marketplace" > "Clash Controller" or use the My button
 
 ### Method 2: Manually
 
-Download the repo and copy the folder `/custom_components/clash_controller` into your Home Assistant's `/config/custom_components` directory.
+Download the repo and copy the folder `/custom_components/clash_controller` into your Home Assistant's `/config/custom_components` directory. Then, reboot Home Assistant.
 
 ## Configuration
 
