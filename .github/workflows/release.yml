@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without v (e.g. 0.3.2)
+        required: true
+        type: string
+      publish:
+        description: Publish from main after full validation (otherwise preview only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.publish }}
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    outputs:
+      body: ${{ steps.generate.outputs.body }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release target
+        if: inputs.publish
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Publish from main only"
+            exit 1
+          fi
+          manifest=custom_components/clash_controller/manifest.json
+          if [[ "$(jq -r .version "$manifest")" != "$VERSION" ]]; then
+            echo "::error::Merge the manifest bump first"
+            exit 1
+          fi
+      - name: Generate release notes
+        id: generate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          python3 .github/scripts/release_notes.py "$previous" "$VERSION" > "$RUNNER_TEMP/notes.md"
+          echo "# v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "body=$(jq -Rs . "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
+
+  validate:
+    needs: notes
+    if: inputs.publish
+    uses: ./.github/workflows/release-validation.yml
+
+  publish:
+    needs: [notes, validate]
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the validated commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ fromJSON(needs.notes.outputs.body) }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          main=$(gh api "$repo/git/ref/heads/main" --jq .object.sha)
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "::error::main changed during validation"
+            exit 1
+          fi
+          tag="v$VERSION"
+          refs=$(gh api "$repo/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            echo "::error::Tag $tag already exists"
+            exit 1
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$tag" --notes "$NOTES"
