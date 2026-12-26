@@ -1,9 +1,9 @@
 # Home Assistant Clash Controller
 
-[![](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![](https://img.shields.io/badge/Marketplace-Default-yellow.svg)](https://www.home-assistant.io/integrations/marketplace/)
-[![](https://img.shields.io/badge/maintainer-%40myhades-green)](https://github.com/myhades)
-[![](https://img.shields.io/github/v/release/myhades/ha-clash-controller)](https://github.com/myhades/ha-clash-controller/releases)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-yellow.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Maintainer](https://img.shields.io/badge/maintainer-%40myhades-green)](https://github.com/myhades)
+[![Release](https://img.shields.io/github/v/release/myhades/ha-clash-controller)](https://github.com/myhades/ha-clash-controller/releases)
 
 ![Repo Logo](https://raw.githubusercontent.com/myhades/ha-clash-controller/main/assets/clash_controller_repo_logo.png)
 
