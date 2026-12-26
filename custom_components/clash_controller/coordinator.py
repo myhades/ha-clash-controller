@@ -13,7 +13,6 @@ from clash_controller_api import (
     APIAuthError,
     APIClientError,
     APIConnectionError,
-    APITimeoutError,
     ClashAPI,
 )
 from homeassistant.config_entries import ConfigEntry
@@ -24,7 +23,11 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityCategory
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
 from .const import (
     CONF_CONCURRENT_CONNECTIONS,
@@ -121,15 +124,17 @@ class ClashControllerCoordinator(DataUpdateCoordinator[list[ClashEntityData]]):
             await self.api.async_validate_connection()
         except APIAuthError as err:
             raise ConfigEntryAuthFailed from err
-        except (APIClientError, APIConnectionError, APITimeoutError) as err:
+        except APIConnectionError as err:
+            raise UpdateFailedUnreachable(str(err)) from err
+        except APIClientError as err:
             raise UpdateFailed(err) from err
         await self.api.async_detect_capabilities(force=True)
         self.device = await self._get_device()
         self.device_registry_id = (
             dr.async_get(self.hass)
-            .async_get_or_create(
+            .async_get_or_create_from_info(
                 config_entry_id=self.config_entry.entry_id,
-                **self.device,
+                device_info=self.device,
             )
             .id
         )
@@ -158,19 +163,24 @@ class ClashControllerCoordinator(DataUpdateCoordinator[list[ClashEntityData]]):
         """Fetch data from API endpoint."""
         try:
             result = await self.api.async_fetch_data()
-            response = result.data
-            if any(
-                isinstance(error, APIAuthError) for error in result.errors.values()
-            ):
-                raise ConfigEntryAuthFailed
-            if not CORE_DATA_KEYS.intersection(response):
-                if result.errors:
-                    raise UpdateFailed(next(iter(result.errors.values())))
-                raise UpdateFailed("No data returned from Clash core.")
-        except ConfigEntryAuthFailed:
-            raise
-        except Exception as err:
+        except APIAuthError as err:
+            raise ConfigEntryAuthFailed from err
+        except APIConnectionError as err:
+            raise UpdateFailedUnreachable(str(err)) from err
+        except APIClientError as err:
             raise UpdateFailed(err) from err
+
+        response = result.data
+        errors = result.errors.values()
+        if any(isinstance(error, APIAuthError) for error in errors):
+            raise ConfigEntryAuthFailed
+        if not CORE_DATA_KEYS.intersection(response):
+            if not errors:
+                raise UpdateFailed("No data returned from Clash core.")
+            for error in errors:
+                if not isinstance(error, APIConnectionError):
+                    raise UpdateFailed(str(error)) from error
+            raise UpdateFailedUnreachable(str(next(iter(errors))))
 
         data = self._build_entity_data(response)
         real_entities = [

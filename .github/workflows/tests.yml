@@ -1,8 +1,16 @@
 name: Tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run the full core compatibility suite
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       full:

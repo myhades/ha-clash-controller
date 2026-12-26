@@ -15,6 +15,7 @@ from clash_controller_api import (
     APITimeoutError,
     ClashAPI,
 )
+from homeassistant import data_entry_flow
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -129,11 +130,12 @@ class ClashControllerConfigFlow(ConfigFlow, domain=DOMAIN):
         api_url = user_input.get(CONF_API_URL, "")
         token = user_input.get(CONF_BEAR_TOKEN, "")
         use_ssl = user_input.get(CONF_USE_SSL, False)
-        allow_unsafe = user_input.get(CONF_ALLOW_UNSAFE, False)
+        allow_unsafe = use_ssl and user_input.get(CONF_ALLOW_UNSAFE, False)
 
         if user_input:
             api_url = self._normalize_url(api_url, use_ssl)
             user_input[CONF_API_URL] = api_url
+            user_input[CONF_ALLOW_UNSAFE] = allow_unsafe
             api = ClashAPI(
                 api_url,
                 token,
@@ -153,7 +155,11 @@ class ClashControllerConfigFlow(ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_API_URL, default=api_url): cv.string,
                     vol.Required(CONF_BEAR_TOKEN, default=token): cv.string,
                     vol.Optional(CONF_USE_SSL, default=use_ssl): cv.boolean,
-                    vol.Optional(CONF_ALLOW_UNSAFE, default=allow_unsafe): cv.boolean,
+                    data_entry_flow.Optional(
+                        CONF_ALLOW_UNSAFE,
+                        default=allow_unsafe,
+                        visible={"field": CONF_USE_SSL, "value": True},
+                    ): cv.boolean,
                 }
             ),
             errors=errors,
@@ -216,6 +222,11 @@ class ClashControllerOptionsFlow(OptionsFlowWithReload):
                 errors = await _test_streaming_proxy(
                     self.hass, user_input.get(CONF_STREAMING_PROXY, "")
                 )
+            elif CONF_STREAMING_PROXY in self.config_entry.options:
+                # Hidden fields are omitted on submit. Keep the saved proxy for reuse.
+                user_input[CONF_STREAMING_PROXY] = self.config_entry.options[
+                    CONF_STREAMING_PROXY
+                ]
             if not errors:
                 return self.async_create_entry(title="", data=user_input)
         else:
@@ -245,9 +256,10 @@ class ClashControllerOptionsFlow(OptionsFlowWithReload):
                             CONF_STREAMING_DETECTION, DEFAULT_STREAMING_DETECTION
                         ),
                     ): cv.boolean,
-                    vol.Optional(
+                    data_entry_flow.Optional(
                         CONF_STREAMING_PROXY,
                         default=user_input.get(CONF_STREAMING_PROXY, ""),
+                        visible={"field": CONF_STREAMING_DETECTION, "value": True},
                     ): cv.string,
                 }
             ),

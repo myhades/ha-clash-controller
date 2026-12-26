@@ -1,9 +1,9 @@
 # Home Assistant Clash Controller
 
-[![](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![](https://img.shields.io/badge/Marketplace-Default-yellow.svg)](https://www.home-assistant.io/integrations/marketplace/)
-[![](https://img.shields.io/badge/maintainer-%40myhades-green)](https://github.com/myhades)
-[![](https://img.shields.io/github/v/release/myhades/ha-clash-controller)](https://github.com/myhades/ha-clash-controller/releases)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-yellow.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Maintainer](https://img.shields.io/badge/maintainer-%40myhades-green)](https://github.com/myhades)
+[![Release](https://img.shields.io/github/v/release/myhades/ha-clash-controller)](https://github.com/myhades/ha-clash-controller/releases)
 
 ![Repo Logo](https://raw.githubusercontent.com/myhades/ha-clash-controller/main/assets/clash_controller_repo_logo.png)
 
@@ -25,15 +25,13 @@ Core support:
 | Clash           | Partially | v1.18.0        | End of life |
 | Clash Premium   | Partially | 2023.08.17     | End of life |
 | Clash Meta      | Partially | v1.16.0        | End of life |
-| Mihomo          | Yes       | v1.19.34       | Maintained  |
-| clash-rs        | Yes       | v0.10.12       | Maintained  |
-| sing-box        | Partially | v1.14.4        | Maintained  |
+| Mihomo          | Yes       | v1.19.36       | Maintained  |
+| clash-rs        | Yes       | v0.14.1        | Maintained  |
+| sing-box        | Partially | v1.14.11       | Maintained  |
 
 ## Installation
 
-Home Assistant Core must be `2026.10.0` or newer.
-
-Choose your preferred installation method, and reboot Home Assistant afterward.
+Home Assistant Core must be `2026.12.0` or newer.
 
 ### Method 1: Through Marketplace
 
@@ -43,7 +41,7 @@ Navigate to "Settings" > "Marketplace" > "Clash Controller" or use the My button
 
 ### Method 2: Manually
 
-Download the repo and copy the folder `/custom_components/clash_controller` into your Home Assistant's `/config/custom_components` directory.
+Download the repo and copy the folder `/custom_components/clash_controller` into your Home Assistant's `/config/custom_components` directory. Then, reboot Home Assistant.
 
 ## Configuration
 
