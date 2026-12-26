@@ -170,6 +170,9 @@
         "latency_failed": {
             "message": "获取延迟时出错：{error}"
         },
+        "unfix_proxy_failed": {
+            "message": "解除节点固定失败：{error}"
+        },
         "dns_query_failed": {
             "message": "执行 DNS 查询时出错：{error}"
         },
@@ -269,6 +272,20 @@
                 "keep_fixed": {
                     "name": "保留固定节点",
                     "description": "仅适用于新版 Mihomo 的策略组测速"
+                }
+            }
+        },
+        "unfix_proxy_service": {
+            "name": "解除节点固定",
+            "description": "恢复策略组自动选择节点，仅适用于 Mihomo 的 URLTest 和 Fallback 组。",
+            "fields": {
+                "device_id": {
+                    "name": "实例",
+                    "description": "选择目标实例"
+                },
+                "group": {
+                    "name": "策略组名称",
+                    "description": "要解除固定的策略组名称"
                 }
             }
         },

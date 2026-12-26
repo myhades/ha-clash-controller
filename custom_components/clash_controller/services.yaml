@@ -89,6 +89,21 @@ get_latency_service:
       selector:
         boolean:
 
+unfix_proxy_service:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            integration: clash_controller
+            model_id: clash_controller
+    group:
+      example: "Auto"
+      required: true
+      selector:
+        text:
+
 dns_query_service:
   fields:
     device_id:

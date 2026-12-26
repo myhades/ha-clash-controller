@@ -26,6 +26,7 @@ from .const import (
     GET_RULE_SERVICE_NAME,
     REBOOT_CORE_SERVICE_NAME,
     RELOAD_CONFIG_SERVICE_NAME,
+    UNFIX_PROXY_SERVICE_NAME,
 )
 from .coordinator import ClashControllerCoordinator
 
@@ -78,6 +79,10 @@ GET_LATENCY_SCHEMA = vol.Schema(
         vol.Optional(TEST_TIMEOUT): cv.positive_int,
         vol.Optional(KEEP_FIXED): cv.boolean,
     }
+)
+
+UNFIX_PROXY_SCHEMA = DEVICE_ONLY_SCHEMA.extend(
+    {vol.Required(GROUP_NAME): vol.All(cv.string, vol.Length(min=1))}
 )
 
 DNS_QUERY_SCHEMA = vol.Schema(
@@ -157,6 +162,11 @@ class ClashServicesSetup:
             self.async_get_latency_service,
             GET_LATENCY_SCHEMA,
             supports_response=SupportsResponse.ONLY,
+        )
+        _register(
+            UNFIX_PROXY_SERVICE_NAME,
+            self.async_unfix_proxy_service,
+            UNFIX_PROXY_SCHEMA,
         )
         _register(
             DNS_QUERY_SERVICE_NAME,
@@ -364,6 +374,18 @@ class ClashServicesSetup:
             return sort_group(response)
         else:
             return {"latency": {node: response.get("delay", [])}}
+
+    async def async_unfix_proxy_service(self, service_call: ServiceCall) -> None:
+        """Clear a group's fixed selection without running a latency test."""
+        coordinator = self._get_coordinator(service_call.data[CONF_DEVICE_ID])
+        group = service_call.data[GROUP_NAME]
+        try:
+            await coordinator.api.async_request(
+                "DELETE", f"proxies/{quote(group, safe='')}"
+            )
+        except Exception as err:
+            raise self._action_error("unfix_proxy_failed", err) from err
+        await coordinator.async_request_refresh()
 
     async def async_dns_query_service(
         self, service_call: ServiceCall

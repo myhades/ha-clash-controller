@@ -170,6 +170,9 @@
         "latency_failed": {
             "message": "Error getting latency: {error}"
         },
+        "unfix_proxy_failed": {
+            "message": "Error clearing the fixed selection: {error}"
+        },
         "dns_query_failed": {
             "message": "Error performing the DNS query: {error}"
         },
@@ -269,6 +272,20 @@
                 "keep_fixed": {
                     "name": "Keep Fixed Selection",
                     "description": "Only for group tests on newer Mihomo versions"
+                }
+            }
+        },
+        "unfix_proxy_service": {
+            "name": "Clear Fixed Selection",
+            "description": "Resume automatic node selection in a Mihomo URLTest or Fallback group.",
+            "fields": {
+                "device_id": {
+                    "name": "Instance",
+                    "description": "Select the target instance"
+                },
+                "group": {
+                    "name": "Group Name",
+                    "description": "The proxy group name"
                 }
             }
         },
