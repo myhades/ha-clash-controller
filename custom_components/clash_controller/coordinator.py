@@ -127,9 +127,9 @@ class ClashControllerCoordinator(DataUpdateCoordinator[list[ClashEntityData]]):
         self.device = await self._get_device()
         self.device_registry_id = (
             dr.async_get(self.hass)
-            .async_get_or_create(
+            .async_get_or_create_from_info(
                 config_entry_id=self.config_entry.entry_id,
-                **self.device,
+                device_info=self.device,
             )
             .id
         )
