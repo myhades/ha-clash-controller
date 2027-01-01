@@ -3,27 +3,30 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: Version without v (e.g. 0.3.2)
-        required: true
+      tag:
+        description: Leave blank to validate only, or publish from main (v1.2.3, v1.2.3-beta.1 or v1.2.3-rc.1, v optional)
+        required: false
         type: string
-      publish:
-        description: Publish from main after full validation (otherwise preview only)
-        type: boolean
-        default: false
+      notice:
+        description: Markdown to prepend to the generated release notes
+        type: string
+      notes:
+        description: Full Markdown release notes (overrides notice and generated notes)
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.publish }}
+  group: release-${{ inputs.tag != '' }}
   cancel-in-progress: false
 
 env:
-  VERSION: ${{ inputs.version }}
+  VERSION: ${{ inputs.tag }}
 
 jobs:
   notes:
+    if: inputs.tag != ''
     runs-on: ubuntu-latest
     outputs:
       body: ${{ steps.generate.outputs.body }}
@@ -33,14 +36,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check release target
-        if: inputs.publish
         run: |
           if [[ "$GITHUB_REF" != refs/heads/main ]]; then
             echo "::error::Publish from main only"
             exit 1
           fi
           manifest=custom_components/clash_controller/manifest.json
-          if [[ "$(jq -r .version "$manifest")" != "$VERSION" ]]; then
+          if [[ "$(jq -r .version "$manifest")" != "${VERSION#v}" ]]; then
             echo "::error::Merge the manifest bump first"
             exit 1
           fi
@@ -48,23 +50,23 @@ jobs:
         id: generate
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTICE: ${{ inputs.notice }}
+          RELEASE_NOTES: ${{ inputs.notes }}
         run: |
           previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
           python3 .github/scripts/release_notes.py "$previous" "$VERSION" > "$RUNNER_TEMP/notes.md"
-          echo "# v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "# v${VERSION#v}" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
           echo "body=$(jq -Rs . "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
 
   validate:
-    needs: notes
-    if: inputs.publish
     uses: ./.github/workflows/tests.yml
     with:
       full: true
 
   publish:
     needs: [notes, validate]
-    if: inputs.publish && github.ref == 'refs/heads/main'
+    if: inputs.tag != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,11 +82,15 @@ jobs:
             echo "::error::main changed during validation"
             exit 1
           fi
-          tag="v$VERSION"
+          tag="v${VERSION#v}"
           refs=$(gh api "$repo/git/matching-refs/tags/$tag" --jq '.[].ref')
           if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
             echo "::error::Tag $tag already exists"
             exit 1
           fi
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$tag" --notes "$NOTES"
+          flags=()
+          if [[ "$tag" == *-beta.* || "$tag" == *-rc.* ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          printf '%s' "$NOTES" | gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$tag" --notes-file - "${flags[@]}"
