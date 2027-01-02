@@ -1,4 +1,4 @@
-"""Generate release notes from the commits since the last published release."""
+"""Generate release notes from reachable version tags and commit subjects."""
 
 import argparse
 import json
@@ -43,11 +43,28 @@ def sections(subjects: list[str]) -> list[str]:
     ]
 
 
-def notes(previous: str, target: str, head: str = "HEAD") -> str:
+def release_baselines(target: str, head: str) -> tuple[str, str]:
+    current = version(target)
+    tags = git("tag", "--merged", head).splitlines()
+    versions = {
+        tag: version(tag.removeprefix("v"))
+        for tag in tags
+        if RELEASE.fullmatch(tag.removeprefix("v"))
+    }
+    if git("tag", "--list", f"v{target}").strip() or any(
+        value >= current for value in versions.values()
+    ):
+        raise SystemExit("Release tag must be newer than existing versions")
+
+    # Keep HA requirements relative to stable even for incremental notes.
+    stable = max((t for t in versions if "-" not in t), key=versions.get, default="")
+    previous = max(versions, key=versions.get, default="") if "-" in target else stable
+    return previous, stable
+
+
+def notes(target: str, head: str = "HEAD") -> str:
     target = target.removeprefix("v")
-    if not previous.startswith("v") or version(target) <= version(previous[1:]):
-        raise SystemExit(f"{target} must be newer than {previous}")
-    git("merge-base", "--is-ancestor", previous, head)
+    previous, stable = release_baselines(target, head)
     override = os.environ.get("RELEASE_NOTES", "")
     if override.strip():
         return override
@@ -58,31 +75,29 @@ def notes(previous: str, target: str, head: str = "HEAD") -> str:
         "--topo-order",
         "--no-merges",
         "--format=%s",
-        f"{previous}..{head}",
+        f"{previous}..{head}" if previous else head,
     ).splitlines()
     parts = sections(subjects)
-    if not parts:
-        raise SystemExit("No changes to release")
-
-    old = json.loads(git("show", f"{previous}:hacs.json"))["homeassistant"]
-    new = json.loads(git("show", f"{head}:hacs.json"))["homeassistant"]
-    if version(new) > version(old):
-        parts.insert(0, f"Requires Home Assistant {new} or newer.")
+    if stable:
+        old = json.loads(git("show", f"{stable}:hacs.json"))["homeassistant"]
+        new = json.loads(git("show", f"{head}:hacs.json"))["homeassistant"]
+        if version(new) > version(old):
+            parts.insert(0, f"Requires Home Assistant {new} or newer.")
 
     notice = os.environ.get("RELEASE_NOTICE", "")
     if notice.strip():
         parts.insert(0, notice.rstrip())
 
-    repo = os.environ.get("GITHUB_REPOSITORY", "myhades/ha-clash-controller")
-    parts.append(
-        f"**Full Changelog**: https://github.com/{repo}/compare/{previous}...v{target}"
-    )
+    if previous:
+        repo = os.environ.get("GITHUB_REPOSITORY", "myhades/ha-clash-controller")
+        parts.append(
+            f"**Full Changelog**: https://github.com/{repo}/compare/{previous}...v{target}"
+        )
     return "\n\n".join(parts)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("previous", help="Previous release tag, including v")
     parser.add_argument("target", help="Next version, with optional v prefix")
     args = parser.parse_args()
-    print(notes(args.previous, args.target))
+    print(notes(args.target))

@@ -49,12 +49,10 @@ jobs:
       - name: Generate release notes
         id: generate
         env:
-          GH_TOKEN: ${{ github.token }}
           RELEASE_NOTICE: ${{ inputs.notice }}
           RELEASE_NOTES: ${{ inputs.notes }}
         run: |
-          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          python3 .github/scripts/release_notes.py "$previous" "$VERSION" > "$RUNNER_TEMP/notes.md"
+          python3 .github/scripts/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
           echo "# v${VERSION#v}" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
           echo "body=$(jq -Rs . "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
